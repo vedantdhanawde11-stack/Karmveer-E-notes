@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Notes & Academic Guidance Portal</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* ==========================================================
+           MODERN AURORA & ROYAL INDIGO THEME
+           ========================================================== */
+        :root {
+            --bg-base: #090d16;
+            --card-bg: rgba(18, 24, 38, 0.7);
+            --card-border: rgba(99, 102, 241, 0.2);
+            --card-border-hover: rgba(129, 140, 248, 0.4);
+            --accent-primary: #6366f1;
+            --accent-secondary: #8b5cf6;
+            --accent-gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --text-accent: #a5b4fc;
+            --success-glow: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at 15% 15%, #181c3a 0%, #0c1022 45%, #050811 100%);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Ambient Glow Spheres */
+        .ambient-glow {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(120px);
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.35;
+        }
+        .glow-1 { width: 380px; height: 380px; background: #4f46e5; top: -100px; left: -100px; }
+        .glow-2 { width: 340px; height: 340px; background: #9333ea; bottom: -80px; right: -80px; }
+        .glow-3 { width: 250px; height: 250px; background: #ec4899; top: 40%; left: 65%; opacity: 0.2; }
+
+        /* Main Glass Card */
+        .app-container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 540px;
+            background: var(--card-bg);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--card-border);
+            border-radius: 28px;
+            padding: 32px 28px;
+            box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* ==========================================================
+           8-SECOND SPLASH SCREEN WITH SMOOTH COUNTER
+           ========================================================== */
+        #splash-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 36px 12px;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .splash-logo-wrapper {
+            position: relative;
+            width: 130px;
+            height: 130px;
+            border-radius: 36px;
+            padding: 4px;
+            background: var(--accent-gradient);
+            box-shadow: 0 0 40px rgba(99, 102, 241, 0.4);
+            margin-bottom: 24px;
+            animation: floatLogo 3s ease-in-out infinite;
+        }
+
+        .splash-logo-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 32px;
+            background: #0d1222;
+        }
+
+        .splash-title {
+            font-size: 26px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff 0%, #c7d2fe 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+        }
+
+        .splash-subtitle {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 28px;
+        }
+
+        .progress-track {
+            width: 100%;
+            max-width: 260px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--accent-gradient);
+            border-radius: 10px;
+            animation: splashProgress 8s linear forwards;
+        }
+
+        .timer-badge {
+            font-size: 12px;
+            color: var(--text-accent);
+            font-weight: 600;
+        }
+
+        /* Step Panels */
+        .step-panel {
+            display: none;
+            animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .step-panel.active {
+            display: block;
+        }
+
+        .panel-header {
+            text-align: center;
+            margin-bottom: 22px;
+        }
+
+        .panel-header h2 {
+            font-size: 22px;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: -0.3px;
+            margin-bottom: 4px;
+        }
+
+        .panel-header p {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        /* Form Inputs */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-size: 12.5px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #cbd5e1;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 13px 15px;
+            border-radius: 14px;
+            border: 1px solid var(--card-border);
+            background: rgba(10, 14, 26, 0.6);
+            color: var(--text-main);
+            font-size: 14px;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 16px rgba(99, 102, 241, 0.25);
+            background: rgba(10, 14, 26, 0.9);
+        }
+
+        /* Subject Cards with Plan Type Options */
+        .subject-item-card {
+            background: rgba(10, 14, 26, 0.5);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 14px;
+            margin-bottom: 12px;
+            transition: all 0.25s ease;
+        }
+
+        .subject-item-card.has-selection {
+            border-color: var(--accent-primary);
+            background: rgba(99, 102, 241, 0.08);
+        }
+
+        .subject-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .subject-title {
+            font-size: 14.5px;
+            font-weight: 700;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .plan-options-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .plan-btn {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 9px 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+
+        .plan-btn:hover {
+            border-color: var(--card-border-hover);
+        }
+
+        .plan-btn.active {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(139, 92, 246, 0.25));
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 12px rgba(99, 102, 241, 0.2);
+        }
+
+        .plan-btn .plan-name {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: #e2e8f0;
+            display: block;
+        }
+
+        .plan-btn .plan-cost {
+            font-size: 13px;
+            font-weight: 700;
+            color: #a5b4fc;
+            margin-top: 2px;
+            display: block;
+        }
+
+        /* Itemized Receipt Table (Step 3) */
+        .receipt-card {
+            background: rgba(10, 14, 26, 0.7);
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+            padding: 18px;
+            margin-bottom: 20px;
+        }
+
+        .receipt-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 9px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            font-size: 13px;
+        }
+
+        .receipt-item:last-child {
+            border-bottom: none;
+        }
+
+        .receipt-total-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1.5px dashed rgba(255, 255, 255, 0.15);
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .total-amount {
+            color: #38bdf8;
+            font-size: 20px;
+        }
+
+        /* QR Payment Box (Step 4) */
+        .qr-display-box {
+            text-align: center;
+            background: rgba(10, 14, 26, 0.8);
+            border: 1px dashed var(--card-border-hover);
+            border-radius: 20px;
+            padding: 22px;
+            margin: 16px 0;
+        }
+
+        .qr-display-box img {
+            width: 220px;
+            height: 220px;
+            border-radius: 14px;
+            background: #ffffff;
+            padding: 10px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+            margin-bottom: 12px;
+        }
+
+        /* Action Buttons */
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border-radius: 14px;
+            border: none;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            transition: all 0.25s ease;
+            margin-top: 8px;
+        }
+
+        .btn-primary {
+            background: var(--accent-gradient);
+            color: #ffffff;
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.35);
+        }
+
+        .btn-primary:hover {
+            opacity: 0.95;
+            transform: translateY(-1px);
+            box-shadow: 0 12px 30px rgba(99, 102, 241, 0.45);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-muted);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .info-pill {
+            display: inline-block;
+            background: rgba(99, 102, 241, 0.15);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            color: var(--text-accent);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+
+        /* Keyframes */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes floatLogo {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        @keyframes splashProgress {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="ambient-glow glow-1"></div>
+<div class="ambient-glow glow-2"></div>
+<div class="ambient-glow glow-3"></div>
+
+<div class="app-container">
+
+    <!-- ==========================================================
+         PAGE 0: 8-SECOND SPLASH SCREEN WITH LOGO
+         ========================================================== -->
+    <div id="splash-screen">
+        <div class="splash-logo-wrapper">
+            <!-- Replace with your Website Logo URL -->
+            <img src="https://www.dropbox.com/scl/fi/7iht8dpsz0i7rhiu8z2kk/1786777562637.png?rlkey=r9h1syo07ez4bdf6t65xizdzz&st=0d6ty91i&dl=0" alt="Website Logo" onerror="this.src='https://via.placeholder.com/150/111827/818cf8?text=E-NOTES'">
+        </div>
+        <h1 class="splash-title">Maharashtra E-Notes</h1>
+        <p class="splash-subtitle">Smart Study Materials & Guided Mentorship</p>
+        
+        <div class="progress-track">
+            <div class="progress-bar-fill"></div>
+        </div>
+        <span class="timer-badge">Opening portal in <span id="splash-timer">5</span>s...</span>
+    </div>
+
+    <!-- ==========================================================
+         STEP 1: USER DETAILS ONLY (Std/Stream Removed)
+         ========================================================== -->
+    <div id="step-1" class="step-panel">
+        <div class="panel-header">
+            <h2>Student Information</h2>
+            <p>Enter your contact details to continue</p>
+        </div>
+
+        <form id="student-info-form">
+            <div class="form-group">
+                <label for="userName">Full Name</label>
+                <input type="text" id="userName" placeholder="Enter student full name" required>
+            </div>
+
+            <div class="form-group">
+                <label for="userContact">WhatsApp / Contact Number</label>
+                <input type="tel" id="userContact" placeholder="10-digit mobile number" pattern="[0-9]{10}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="userDistrict">District</label>
+                <input type="text" id="userDistrict" placeholder="e.g. Satara, Pune, Kolhapur" required>
+            </div>
+
+            <div class="form-group">
+                <label for="userPercentage">Last Year Percentage (%)</label>
+                <input type="number" id="userPercentage" placeholder="e.g. 84.50" step="0.01" min="0" max="100" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Next: Choose Class & Notes →</button>
+        </form>
+    </div>
+
+    <!-- ==========================================================
+         STEP 2: STANDARDS, STREAMS, MEDIUM & DYNAMIC SUBJECTS
+         ========================================================== -->
+    <div id="step-2" class="step-panel">
+        <div class="panel-header">
+            <h2>Select Class & Notes</h2>
+            <p>Choose your standard, medium, and required subjects</p>
+        </div>
+
+        <!-- 1. Category / Standard Selection -->
+        <div class="form-group">
+            <label for="stdCategory">Select Standard / Academic Level</label>
+            <select id="stdCategory" onchange="handleCategoryChange()" required>
+                <option value="" disabled selected>-- Select Your Level --</option>
+                <option value="1_5">1st to 5th Standard</option>
+                <option value="5_9">5th to 9th Standard</option>
+                <option value="10">10th Standard (SSC Board)</option>
+                <option value="11_12">11th & 12th (HSC Science / Arts / Commerce)</option>
+                <option value="graduation">Graduation & Upward (B.Sc Streams)</option>
+            </select>
+        </div>
+
+        <!-- 2. Medium Selection (Shows only for 5-9th and 10th) -->
+        <div class="form-group" id="medium-wrapper" style="display: none;">
+            <label for="mediumCategory">Select Learning Medium</label>
+            <select id="mediumCategory" onchange="renderSubjects()">
+                <option value="Semi-English Medium">Semi-English Medium</option>
+                <option value="Marathi Medium">Marathi Medium</option>
+            </select>
+        </div>
+
+        <!-- 3. Graduation Stream Selection (Shows only for Graduation) -->
+        <div class="form-group" id="grad-stream-wrapper" style="display: none;">
+            <label for="gradStream">Select Degree Stream</label>
+            <select id="gradStream" onchange="renderSubjects()">
+                <option value="B.Sc Physics">B.Sc Physics</option>
+                <option value="B.Sc Chemistry">B.Sc Chemistry</option>
+                <option value="B.Sc Mathematics">B.Sc Mathematics</option>
+                <option value="B.Sc Botany">B.Sc Botany</option>
+                <option value="B.Sc Zoology">B.Sc Zoology</option>
+                <option value="B.Sc Nursing">B.Sc Nursing</option>
+            </select>
+        </div>
+
+        <!-- 4. Dynamic Subject List -->
+        <label id="subject-list-label" style="display: none; margin-top: 16px;">Available Subjects & Notes Packages:</label>
+        <div id="subjects-container" style="margin-bottom: 16px;"></div>
+
+        <button type="button" class="btn btn-primary" onclick="confirmSubjectSelection()">Confirm Selection →</button>
+        <button type="button" class="btn btn-secondary" onclick="showStep(1)">← Back to Personal Info</button>
+    </div>
+
+    <!-- ==========================================================
+         STEP 3: ITEMIZED SUMMARY & TOTAL COST
+         ========================================================== -->
+    <div id="step-3" class="step-panel">
+        <div class="panel-header">
+            <h2>Order Summary & Receipt</h2>
+            <p>Review your selected notes and calculated fee</p>
+        </div>
+
+        <div class="receipt-card">
+            <div style="margin-bottom: 12px;">
+                <span class="info-pill" id="summary-student-name">Student: -</span>
+                <span class="info-pill" id="summary-std-level">Class: -</span>
+            </div>
+
+            <div id="receipt-items-list">
+                <!-- Dynamically populated selected items -->
+            </div>
+
+            <div class="receipt-total-row">
+                <span>Total Amount:</span>
+                <span class="total-amount" id="summary-grand-total">₹0</span>
+            </div>
+        </div>
+
+        <button type="button" class="btn btn-primary" onclick="proceedToPaymentPage()">Pay Now →</button>
+        <button type="button" class="btn btn-secondary" onclick="showStep(2)">← Change Subjects</button>
+    </div>
+
+    <!-- ==========================================================
+         STEP 4: SCANNER & FINAL SUBMIT (TELEGRAM NOTIFY)
+         ========================================================== -->
+    <div id="step-4" class="step-panel">
+        <div class="panel-header">
+            <h2>Complete Payment</h2>
+            <p>Scan the UPI QR code using any payment app</p>
+        </div>
+
+        <div class="qr-display-box">
+            <!-- Replace with your actual UPI QR code image link -->
+            <img src="https://www.dropbox.com/scl/fi/in0ox9g39cyvxr5v2a9up/Screenshot_20260815_144915.jpg?rlkey=3lzcwono2w7vkov1n2k8tkyko&st=ml2lndc0&dl=0" alt="Payment QR Code" onerror="this.src='https://via.placeholder.com/220x220/ffffff/0a0e1a?text=Scan+UPI+QR'">
+            <div style="font-size: 14px; color: var(--text-muted);">Amount Payable:</div>
+            <div style="font-size: 24px; font-weight: 800; color: #38bdf8; margin: 4px 0 6px;" id="qr-payment-amount">₹0</div>
+            <small style="color: var(--text-muted); font-size: 11px;">Supported: PhonePe • Google Pay • Paytm • BHIM UPI</small>
+        </div>
+
+        <button type="button" id="submit-order-btn" class="btn btn-primary" onclick="submitFinalOrder()">Submit Payment & Registration ✅</button>
+    </div>
+
+    <!-- ==========================================================
+         STEP 5: CONFIRMATION & SEPARATE STUDENT CHANNEL LINK
+         ========================================================== -->
+    <div id="step-5" class="step-panel" style="text-align: center; padding: 10px 0;">
+        <div style="width: 60px; height: 60px; background: rgba(99, 102, 241, 0.2); border: 2px solid var(--accent-primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 26px; margin: 0 auto 16px; color: var(--accent-primary);">
+            ✓
+        </div>
+        <h2 style="font-size: 22px; font-weight: 800; margin-bottom: 8px;">Order Script Received!</h2>
+        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px; line-height: 1.5;">
+            Your registration details and notes request have been sent directly to our administration. Please join our official student channel below.
+        </p>
+
+        <!-- Replace with your Student Access Channel Link -->
+        <a id="student-channel-link" href="https://t.me/https://t.me/ENotes2026" target="_blank" class="btn btn-primary" style="margin-bottom: 10px;">
+            Join Student Telegram Channel →
+        </a>
+
+        <button type="button" class="btn btn-secondary" onclick="restartOrderProcess()">Order Notes for Another Subject</button>
+    </div>
+
+</div>
+
+<!-- ==========================================================
+     CORE JAVASCRIPT & AUTOMATION LOGIC
+     ========================================================== -->
+<script>
+    /* ==========================================================
+       CONFIGURATIONS: REPLACE THE PLACEHOLDERS BELOW
+       ========================================================== */
+    const APP_CONFIG = {
+        // 1. Telegram Bot Token from @BotFather
+        TELEGRAM_BOT_TOKEN: "8368250841:AAHQJpfl3HnhuFUbTXtgNX-iJme5lFjrWqg",
+
+        // 2. Admin Telegram Chat ID or Private Notification Channel ID
+        ADMIN_TELEGRAM_CHAT_ID: "https://t.me/+p_sf9R92WXk0NmU1",
+
+        // 3. The separate public or private channel for students
+        STUDENT_TELEGRAM_CHANNEL: "https://t.me/https://t.me/ENotes2026",
+
+        // Default Prices (Easily adjustable to match your pricing PDF later)
+        DEFAULT_PRICES: {
+            onlyNotes: 50,
+            guidanceNotes: 150
+        }
+    };
+
+    // User State Storage
+    let orderState = {
+        name: '',
+        contact: '',
+        district: '',
+        percentage: '',
+        levelCategory: '',
+        levelDisplayName: '',
+        medium: '',
+        selectedItems: [] // array of { subject, planType, price }
+    };
+
+    // 8-Second Splash Screen Transition
+    window.addEventListener('DOMContentLoaded', () => {
+        let timer = 8;
+        const splashTimer = document.getElementById('splash-timer');
+        const interval = setInterval(() => {
+            timer--;
+            if (splashTimer) splashTimer.innerText = timer;
+            if (timer <= 0) {
+                clearInterval(interval);
+                document.getElementById('splash-screen').style.display = 'none';
+                showStep(1);
+            }
+        }, 1000);
+    });
+
+    // Step 1: Handle User Info Submit
+    document.getElementById('student-info-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        orderState.name = document.getElementById('userName').value.trim();
+        orderState.contact = document.getElementById('userContact').value.trim();
+        orderState.district = document.getElementById('userDistrict').value.trim();
+        orderState.percentage = document.getElementById('userPercentage').value.trim();
+
+        showStep(2);
+    });
+
+    // Step 2: Handle Standard Category Dropdown Change
+    function handleCategoryChange() {
+        const cat = document.getElementById('stdCategory').value;
+        const mediumWrapper = document.getElementById('medium-wrapper');
+        const gradWrapper = document.getElementById('grad-stream-wrapper');
+
+        // Show/hide medium selector for 5-9th and 10th
+        if (cat === '5_9' || cat === '10') {
+            mediumWrapper.style.display = 'block';
+        } else {
+            mediumWrapper.style.display = 'none';
+        }
+
+        // Show/hide graduation stream selector
+        if (cat === 'graduation') {
+            gradWrapper.style.display = 'block';
+        } else {
+            gradWrapper.style.display = 'none';
+        }
+
+        renderSubjects();
+    }
+
+    // Dynamic Subject & Plan Rendering
+    function renderSubjects() {
+        const cat = document.getElementById('stdCategory').value;
+        const container = document.getElementById('subjects-container');
+        const label = document.getElementById('subject-list-label');
+
+        if (!cat) return;
+
+        container.innerHTML = '';
+        label.style.display = 'block';
+        orderState.selectedItems = [];
+
+        let subjects = [];
+
+        if (cat === '1_5') {
+            orderState.levelDisplayName = "1st to 5th Standard";
+            subjects = ['Mathematics', 'Science', 'English'];
+        } else if (cat === '5_9') {
+            const med = document.getElementById('mediumCategory').value;
+            orderState.levelDisplayName = `5th to 9th Standard (${med})`;
+            subjects = ['Mathematics', 'Science', 'Hindi', 'Sanskrit', 'English'];
+        } else if (cat === '10') {
+            const med = document.getElementById('mediumCategory').value;
+            orderState.levelDisplayName = `10th Standard SSC (${med})`;
+            subjects = ['Mathematics', 'Science', 'Hindi', 'Sanskrit', 'English'];
+        } else if (cat === '11_12') {
+            orderState.levelDisplayName = "11th & 12th Standard (HSC)";
+            subjects = ['Physics', 'Chemistry', 'Mathematics', 'Biology', 'English'];
+        } else if (cat === 'graduation') {
+            const stream = document.getElementById('gradStream').value;
+            orderState.levelDisplayName = `Graduation - ${stream}`;
+            subjects = [`${stream} Semester Core 1`, `${stream} Semester Core 2`, `${stream} Practical Guidance & Notes`];
+        }
+
+        // Render card for each subject with two plan options
+        subjects.forEach((subject, idx) => {
+            const card = document.createElement('div');
+            card.className = 'subject-item-card';
+            card.id = `subject-card-${idx}`;
+
+            card.innerHTML = `
+                <div class="subject-header-row">
+                    <span class="subject-title">📖 ${subject}</span>
+                    <small style="color: var(--text-muted); font-size: 11px;">Select an option below</small>
+                </div>
+                <div class="plan-options-row">
+                    <div class="plan-btn" onclick="togglePlanSelection(${idx}, '${subject}', 'Only Notes', ${APP_CONFIG.DEFAULT_PRICES.onlyNotes}, this)">
+                        <span class="plan-name">1. Only Notes</span>
+                        <span class="plan-cost">₹${APP_CONFIG.DEFAULT_PRICES.onlyNotes}</span>
+                    </div>
+                    <div class="plan-btn" onclick="togglePlanSelection(${idx}, '${subject}', 'Notes + Guidance', ${APP_CONFIG.DEFAULT_PRICES.guidanceNotes}, this)">
+                        <span class="plan-name">2. Notes + Guidance</span>
+                        <span class="plan-cost">₹${APP_CONFIG.DEFAULT_PRICES.guidanceNotes}</span>
+                    </div>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    // Toggle and Store Selection for Each Subject
+    function togglePlanSelection(subjectIndex, subjectName, planType, price, btnElement) {
+        const card = document.getElementById(`subject-card-${subjectIndex}`);
+        const allBtnsInCard = card.querySelectorAll('.plan-btn');
+
+        // If clicking already active button -> Deselect
+        if (btnElement.classList.contains('active')) {
+            btnElement.classList.remove('active');
+            card.classList.remove('has-selection');
+            orderState.selectedItems = orderState.selectedItems.filter(item => item.subject !== subjectName);
+            return;
+        }
+
+        // Activate selected button, deactivate others in this card
+        allBtnsInCard.forEach(btn => btn.classList.remove('active'));
+        btnElement.classList.add('active');
+        card.classList.add('has-selection');
+
+        // Update in state
+        orderState.selectedItems = orderState.selectedItems.filter(item => item.subject !== subjectName);
+        orderState.selectedItems.push({ subject: subjectName, planType: planType, price: price });
+    }
+
+    // Step 2 Confirmation -> Proceed to Step 3 Summary
+    function confirmSubjectSelection() {
+        if (orderState.selectedItems.length === 0) {
+            alert('Please select at least one subject note or guidance package to proceed.');
+            return;
+        }
+
+        // Populate Summary Page
+        document.getElementById('summary-student-name').innerText = `Student: ${orderState.name}`;
+        document.getElementById('summary-std-level').innerText = orderState.levelDisplayName;
+
+        const listContainer = document.getElementById('receipt-items-list');
+        listContainer.innerHTML = '';
+
+        let grandTotal = 0;
+        orderState.selectedItems.forEach(item => {
+            grandTotal += item.price;
+            const itemRow = document.createElement('div');
+            itemRow.className = 'receipt-item';
+            itemRow.innerHTML = `
+                <div>
+                    <strong>${item.subject}</strong>
+                    <div style="font-size: 11px; color: var(--text-muted);">${item.planType}</div>
+                </div>
+                <div style="font-weight: 700; color: #a5b4fc;">₹${item.price}</div>
+            `;
+            listContainer.appendChild(itemRow);
+        });
+
+        document.getElementById('summary-grand-total').innerText = `₹${grandTotal}`;
+        document.getElementById('qr-payment-amount').innerText = `₹${grandTotal}`;
+
+        showStep(3);
+    }
+
+    // Step 3 -> Proceed to QR Scanner
+    function proceedToPaymentPage() {
+        showStep(4);
+    }
+
+    // Step 4: Final Submit -> Silent Telegram Script Notification
+    async function submitFinalOrder() {
+        const submitBtn = document.getElementById('submit-order-btn');
+        submitBtn.innerText = "Submitting Order Script...";
+        submitBtn.disabled = true;
+
+        let totalAmount = 0;
+        let itemsScript = '';
+
+        orderState.selectedItems.forEach((item, i) => {
+            totalAmount += item.price;
+            itemsScript += `  ${i + 1}. <b>${item.subject}</b> [${item.planType}] — ₹${item.price}\n`;
+        });
+
+        // Formatted Telegram Script Receipt
+        const telegramReceipt = 
+            `📑 <b>NEW ENROLLMENT & PAYMENT SCRIPT</b>\n` +
+            `━━━━━━━━━━━━━━━━━━━━━━\n` +
+            `👤 <b>Student Name:</b> ${orderState.name}\n` +
+            `📞 <b>Contact / WhatsApp:</b> ${orderState.contact}\n` +
+            `📍 <b>District:</b> ${orderState.district}\n` +
+            `📊 <b>Last Year Score:</b> ${orderState.percentage}%\n` +
+            `🎓 <b>Standard / Level:</b> ${orderState.levelDisplayName}\n\n` +
+            `📦 <b>Requested Notes & Guidance:</b>\n` +
+            `${itemsScript}\n` +
+            `💰 <b>TOTAL AMOUNT:</b> <b>₹${totalAmount}</b>\n` +
+            `🕒 <b>Timestamp:</b> ${new Date().toLocaleString('en-IN')}\n` +
+            `━━━━━━━━━━━━━━━━━━━━━━\n` +
+            `✅ <i>Student has clicked 'Submit' after payment. Verify and dispatch materials.</i>`;
+
+        // Send directly in background to your Telegram Bot
+        if (APP_CONFIG.TELEGRAM_BOT_TOKEN !== "YOUR_TELEGRAM_BOT_TOKEN_HERE" && 
+            APP_CONFIG.ADMIN_TELEGRAM_CHAT_ID !== "YOUR_ADMIN_TELEGRAM_CHAT_OR_CHANNEL_ID_HERE") {
+            try {
+                await fetch(`https://api.telegram.org/bot${APP_CONFIG.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        chat_id: APP_CONFIG.ADMIN_TELEGRAM_CHAT_ID,
+                        text: telegramReceipt,
+                        parse_mode: 'HTML'
+                    })
+                });
+            } catch (err) {
+                console.error("Telegram notification error:", err);
+            }
+        }
+
+        // Set student channel link
+        document.getElementById('student-channel-link').href = APP_CONFIG.STUDENT_TELEGRAM_CHANNEL;
+
+        submitBtn.innerText = "Submit Payment & Registration ✅";
+        submitBtn.disabled = false;
+
+        showStep(5);
+    }
+
+    // Reset Form Flow
+    function restartOrderProcess() {
+        document.getElementById('student-info-form').reset();
+        document.getElementById('stdCategory').selectedIndex = 0;
+        document.getElementById('medium-wrapper').style.display = 'none';
+        document.getElementById('grad-stream-wrapper').style.display = 'none';
+        document.getElementById('subject-list-label').style.display = 'none';
+        document.getElementById('subjects-container').innerHTML = '';
+        orderState = { name: '', contact: '', district: '', percentage: '', levelCategory: '', levelDisplayName: '', medium: '', selectedItems: [] };
+        showStep(1);
+    }
+
+    function showStep(stepNumber) {
+        document.querySelectorAll('.step-panel').forEach(panel => panel.classList.remove('active'));
+        const target = document.getElementById(`step-${stepNumber}`);
+        if (target) target.classList.add('active');
+    }
+</script>
+</body>
+</html>
